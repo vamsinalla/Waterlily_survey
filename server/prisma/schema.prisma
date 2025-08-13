@@ -1,0 +1,40 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Survey {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?
+  questions   Question[]
+  createdAt   DateTime   @default(now())
+  responses   Response[]
+}
+
+model Question {
+  id          Int     @id @default(autoincrement())
+  surveyId    Int
+  survey      Survey  @relation(fields: [surveyId], references: [id])
+  title       String
+  description String?
+  type        String // "text" | "number" | "select" | "radio" | "checkbox"
+  options     String? // JSON string for options
+  required    Boolean @default(false)
+  order       Int
+}
+
+model Response {
+  id          Int      @id @default(autoincrement())
+  surveyId    Int
+  survey      Survey   @relation(fields: [surveyId], references: [id])
+  submittedAt DateTime @default(now())
+  data        String // JSON string: { "<questionId>": <answer> }
+}
